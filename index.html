@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lushin Sales Playbook — Call Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0e13;
+    --surface: #14171e;
+    --surface-hover: #1a1e28;
+    --border: #252a36;
+    --border-active: #3a4158;
+    --text: #e8eaf0;
+    --text-dim: #7a8299;
+    --text-muted: #4e566d;
+    --seller: #5b9cf5;
+    --seller-bg: rgba(91,156,245,0.07);
+    --prospect: #f5a85b;
+    --prospect-bg: rgba(245,168,91,0.07);
+    --lane1: #6ee7b7;
+    --lane1-bg: rgba(110,231,183,0.06);
+    --lane1-glow: rgba(110,231,183,0.15);
+    --lane2: #a78bfa;
+    --lane2-bg: rgba(167,139,250,0.06);
+    --lane2-glow: rgba(167,139,250,0.15);
+    --lane3: #fb7185;
+    --lane3-bg: rgba(251,113,133,0.06);
+    --lane3-glow: rgba(251,113,133,0.15);
+    --close: #facc15;
+    --close-bg: rgba(250,204,21,0.06);
+    --close-glow: rgba(250,204,21,0.15);
+    --radius: 10px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle grid texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 48px 24px 32px;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-active), transparent);
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--lane1), var(--lane2), var(--lane3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .header p {
+    color: var(--text-dim);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* Phase indicator */
+  .phase-bar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px 24px 0;
+    flex-wrap: wrap;
+  }
+  .phase-pill {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .phase-pill.active { border-color: var(--lane2); color: var(--lane2); background: var(--lane2-bg); }
+  .phase-pill:hover { border-color: var(--border-active); }
+
+  /* Opening section */
+  .opening-box {
+    max-width: 700px;
+    margin: 32px auto 0;
+    padding: 28px 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    position: relative;
+    overflow: hidden;
+  }
+  .opening-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--lane1), var(--lane2), var(--lane3));
+  }
+  .opening-box h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .opening-box h3 .num {
+    background: var(--lane2-bg);
+    color: var(--lane2);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .gap-questions {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .gap-questions li {
+    padding: 10px 14px;
+    background: var(--lane2-bg);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.45;
+  }
+  .gap-questions li:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-active);
+    color: var(--text);
+  }
+  .gap-questions li .letter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--lane2);
+    min-width: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Lanes */
+  .lanes-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding: 32px 24px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .lane {
+    position: relative;
+  }
+  .lane-header {
+    text-align: center;
+    padding: 14px 16px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    border: 1px solid var(--border);
+    border-bottom: none;
+  }
+  .lane[data-lane="1"] .lane-header { background: var(--lane1-bg); color: var(--lane1); border-color: rgba(110,231,183,0.2); }
+  .lane[data-lane="2"] .lane-header { background: var(--lane2-bg); color: var(--lane2); border-color: rgba(167,139,250,0.2); }
+  .lane[data-lane="3"] .lane-header { background: var(--lane3-bg); color: var(--lane3); border-color: rgba(251,113,133,0.2); }
+
+  .lane-body {
+    border: 1px solid var(--border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  /* Drill step */
+  .drill-step {
+    padding: 0;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    transition: max-height 0.5s ease, opacity 0.4s ease;
+  }
+  .drill-step:last-child { border-bottom: none; }
+
+  .drill-step.collapsed { max-height: 0; opacity: 0; border: none; }
+  .drill-step.expanded { max-height: 600px; opacity: 1; }
+
+  .drill-header {
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+  }
+  .drill-header:hover { background: var(--surface-hover); }
+  .drill-header .arrow {
+    transition: transform 0.3s;
+    font-size: 10px;
+  }
+  .drill-header.open .arrow { transform: rotate(180deg); }
+
+  .drill-content {
+    padding: 0 16px 16px;
+    overflow: hidden;
+    transition: max-height 0.4s ease, opacity 0.3s ease;
+  }
+  .drill-content.hidden { max-height: 0; padding-bottom: 0; opacity: 0; }
+  .drill-content.visible { max-height: 500px; opacity: 1; }
+
+  .dialog-line {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+  }
+  .dialog-line:last-child { margin-bottom: 0; }
+
+  .role-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    letter-spacing: 0.3px;
+  }
+  .role-tag.seller { background: var(--seller-bg); color: var(--seller); }
+  .role-tag.prospect { background: var(--prospect-bg); color: var(--prospect); }
+
+  .dialog-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-dim);
+  }
+
+  /* Branch questions */
+  .branch-section {
+    padding: 16px;
+    border-top: 1px dashed var(--border);
+  }
+  .branch-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .branch-q {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.25s;
+    border: 1px solid transparent;
+  }
+  .lane[data-lane="1"] .branch-q { background: var(--lane1-bg); color: var(--lane1); }
+  .lane[data-lane="2"] .branch-q { background: var(--lane2-bg); color: var(--lane2); }
+  .lane[data-lane="3"] .branch-q { background: var(--lane3-bg); color: var(--lane3); }
+  .branch-q:hover { border-color: var(--border-active); transform: translateX(4px); }
+
+  .idk-box {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--prospect-bg);
+    border: 1px dashed rgba(245,168,91,0.25);
+    font-size: 12px;
+    color: var(--prospect);
+    font-style: italic;
+  }
+
+  /* Connector */
+  .connector {
+    display: flex;
+    justify-content: center;
+    padding: 16px 0;
+    position: relative;
+  }
+  .connector::before {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--border), var(--close), var(--border));
+  }
+  .connector .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--close);
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 12px var(--close-glow);
+  }
+
+  /* Pain + Close */
+  .convergence {
+    max-width: 780px;
+    margin: 0 auto 48px;
+    padding: 0 24px;
+  }
+
+  .pain-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .pain-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--close);
+  }
+  .pain-box h4 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--close);
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .pain-item {
+    padding: 8px 0;
+    font-size: 13.5px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    display: flex;
+    gap: 10px;
+  }
+  .pain-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--close);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Close sequence */
+  .close-sequence {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .close-step {
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+    cursor: pointer;
+    opacity: 0.4;
+    transform: translateY(8px);
+  }
+  .close-step.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .close-step:hover { border-color: var(--border-active); }
+
+  .close-step .dialog-text {
+    font-size: 14px;
+  }
+
+  .reveal-btn {
+    display: block;
+    margin: 20px auto 0;
+    padding: 12px 28px;
+    border: 1px solid var(--close);
+    border-radius: 8px;
+    background: var(--close-bg);
+    color: var(--close);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.3px;
+  }
+  .reveal-btn:hover {
+    background: rgba(250,204,21,0.12);
+    box-shadow: 0 0 20px var(--close-glow);
+  }
+  .reveal-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  /* Key pain sidebar note */
+  .key-pain-sidebar {
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .key-pain-sidebar .note {
+    background: var(--close-bg);
+    border-left: 3px solid var(--close);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* Converge label */
+  .converge-label {
+    text-align: center;
+    padding: 12px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in {
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed;
+    background: #1e2230;
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    max-width: 280px;
+    line-height: 1.5;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    border: 1px solid var(--border-active);
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .tooltip.show { opacity: 1; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .lanes-container {
+      grid-template-columns: 1fr;
+      max-width: 550px;
+    }
+    .header h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="header animate-in">
+    <h1>Lushin Sales Playbook</h1>
+    <p>Interactive Call Flow — Click to explore each path</p>
+  </div>
+
+  <div class="phase-bar">
+    <div class="phase-pill active" data-phase="gap" onclick="scrollToPhase('opening')">1 · Uncover Gap</div>
+    <div class="phase-pill" data-phase="drill" onclick="scrollToPhase('lanes')">2 · Drill Down</div>
+    <div class="phase-pill" data-phase="branch" onclick="scrollToPhase('lanes')">3 · Branch Questions</div>
+    <div class="phase-pill" data-phase="pain" onclick="scrollToPhase('convergence')">4 · Quantify Pain</div>
+    <div class="phase-pill" data-phase="close" onclick="scrollToPhase('close-section')">5 · Close</div>
+  </div>
+
+  <!-- PHASE 1: Uncover Gap -->
+  <div id="opening">
+    <div class="opening-box animate-in">
+      <h3><span class="num">PHASE 1</span> Uncover the Gap</h3>
+      <ul class="gap-questions">
+        <li><span class="letter">A)</span> What isn't happening that should be relative to…</li>
+        <li><span class="letter">B)</span> What are you seeing that you don't want to see?</li>
+        <li><span class="letter">C)</span> What are you not seeing that you would like to see?</li>
+        <li><span class="letter">D)</span> What is happening that shouldn't be happening relative to…</li>
+        <li><span class="letter">E)</span> Take items from their agenda — "We're curious to learn more… what's driving that?"</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PHASE 2-3: Three Lanes -->
+  <div class="converge-label" style="margin-top:24px;">▼ Three Pain Paths ▼</div>
+  <div class="lanes-container" id="lanes">
+
+    <!-- LANE 1: Prospecting / New Business -->
+    <div class="lane" data-lane="1">
+      <div class="lane-header">Path A — New Business</div>
+      <div class="lane-body">
+
+        <div class="drill-step expanded" id="l1-gap">
+          <div class="drill-header open" onclick="toggleDrill(this)">
+            Uncover Gap <span class="arrow">▾</span>
+          </div>
+          <div class="drill-content visible">
+            <div class="dialog-line"><span class="role-tag prospect">PROSPECT</span><span class="dialog-text">"We just aren't getting enough new business."</span></div>
+            <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text">Why do you think you aren't getting enough business?</span></div>
+          </div>
+        </div>
+
+        <div class="drill-step expanded" id="l1-d2">
+          <div class="drill-header open" onclick="toggleDrill(this)">
+            Drill Down #2 <span class="arrow">▾</span>
+          </div>
+          <div class="drill-content visible">
+            <div class="dialog-line"><span class="role-tag prospect">PROSPECT</span><span class="dialog-text">"Our team is just not prospecting like they should."</span></div>
+            <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text">So why are they not prospecting like they should?</span></div>
+          </div>
+        </div>
+
+        <div class="drill-step expanded" id="l1-d3">
+          <div class="drill-header open" onclick="toggleDrill(this)">
+            Drill Down #3 <span class="arrow">▾</span>
+          </div>
+          <div class="drill-content visible">
+            <div class="dialog-line"><span class="role-tag prospect">PROSPECT</span><span class="dialog-text">"They just don't seem to be motivated."</span></div>
+          </div>
+        </div>
+
+        <div class="branch-section">
+          <div class="branch-label">↳ Branch questions</div>
+          <div class="branch-q">What even motivates them in the first place?</div>
+          <div class="branch-q">What skillsets are they missing to be effective Hunters?</div>
+          <div class="branch-q">What coaching skillsets are your leaders missing to help them through this?</div>
+          <div class="idk-box">Prospect: "I don't know."</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- LANE 2: Competition / Closing -->
+    <div class="lane" data-lane="2">
+      <div class="lane-header">Path B — Closing / Competition</div>
+      <div class="lane-body">
+
+        <div class="drill-step expanded">
+          <div class="drill-header open" onclick="toggleDrill(this)">
+            Uncover Additional Gap <span class="arrow">▾</span>
+          </div>
+          <div class="drill-content visible">
+            <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text">Besides prospecting, what else are you noticing?</span></div>
+            <div class="dialog-line"><span class="role-tag prospect">PROSPECT</span><span class="dialog-text">"Just need more business."</span></div>
+          </div>
+        </div>
+
+        <div class="drill-step expanded">
+          <div class="drill-header open" onclick="toggleDrill(this)">
+            Drill Down #2 <span class="arrow">▾</span>
+          </div>
+          <div class="drill-content visible">
+            <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text">Why are we not closing more of the business that you are already in front of?</span></div>
+            <div class="dialog-line"><span class="role-tag prospect">PROSPECT</span><span class="dialog-text">"Seem to lose a lot to competition."</span></div>
+          </div>
+        </div>
+
+        <div class="drill-step expanded">
+          <div class="drill-header open" onclick="toggleDrill(this)">
+            Drill Down #3 <span class="arrow">▾</span>
+          </div>
+          <div class="drill-content visible">
+            <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text">From your perspective, why do we keep losing to competition?</span></div>
+            <div class="dialog-line"><span class="role-tag prospect">PROSPECT</span><span class="dialog-text">"We are not differentiating ourselves and lose on price."</span></div>
+          </div>
+        </div>
+
+        <div class="branch-section">
+          <div class="branch-label">↳ Branch questions</div>
+          <div class="branch-q">What skillsets are we missing to be great consultative sellers?</div>
+          <div class="branch-q">Is that because they don't know how or don't have the guts to go there?</div>
+          <div class="idk-box">Prospect: "I don't know."</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- LANE 3: Leadership / Accountability -->
+    <div class="lane" data-lane="3">
+      <div class="lane-header">Path C — Leadership</div>
+      <div class="lane-body">
+
+        <div class="drill-step expanded">
+          <div class="drill-header open" onclick="toggleDrill(this)">
+            Uncover Additional Gap <span class="arrow">▾</span>
+          </div>
+          <div class="drill-content visible">
+            <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text">What affect do you believe leadership is having on the team?</span></div>
+            <div class="dialog-line"><span class="role-tag prospect">PROSPECT</span><span class="dialog-text">"They aren't holding them accountable."</span></div>
+          </div>
+        </div>
+
+        <div class="drill-step expanded">
+          <div class="drill-header open" onclick="toggleDrill(this)">
+            Drill Down #2 <span class="arrow">▾</span>
+          </div>
+          <div class="drill-content visible">
+            <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text">Why aren't they holding them accountable?</span></div>
+            <div class="dialog-line"><span class="role-tag prospect">PROSPECT</span><span class="dialog-text">"They have a lot on their plate."</span></div>
+          </div>
+        </div>
+
+        <div class="drill-step expanded">
+          <div class="drill-header open" onclick="toggleDrill(this)">
+            Drill Down #3 <span class="arrow">▾</span>
+          </div>
+          <div class="drill-content visible">
+            <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text">Who doesn't, but why aren't they prioritizing it?</span></div>
+            <div class="dialog-line"><span class="role-tag prospect">PROSPECT</span><span class="dialog-text">"They do from time to time…"</span></div>
+          </div>
+        </div>
+
+        <div class="branch-section">
+          <div class="branch-label">↳ Branch questions</div>
+          <div class="branch-q">What skillsets are your managers missing to be phenomenal at accountability?</div>
+          <div class="branch-q">Does the team even have a desire and/or commitment to change?</div>
+          <div class="idk-box">Prospect: "I don't know" — or they give an answer → "Do you want to have your gut confirmed?"</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Connector -->
+  <div class="converge-label">▼ All Paths Converge ▼</div>
+  <div class="connector"><div class="dot"></div></div>
+
+  <!-- PHASE 4: Quantify Pain -->
+  <div class="convergence" id="convergence">
+    <div class="key-pain-sidebar">
+      <div class="note">
+        <strong style="color:var(--close);">Key Pain Anchors:</strong><br>
+        <span style="margin-top:6px;display:inline-block;">1. Why does this matter so much to <em>them</em>?</span><br>
+        <span>2. Why do they care so much about this?</span>
+      </div>
+    </div>
+
+    <div class="pain-box">
+      <h4>⚡ Quantify the Pain</h4>
+      <div class="dialog-line">
+        <span class="role-tag seller">SELLER</span>
+        <span class="dialog-text">So if we were actually getting in front of the amount of people we should be, closing the amount we should be, and if our managers were actually driving accountability — <strong style="color:var(--close);">what would be different from a revenue perspective</strong> for the past 12 months?</span>
+      </div>
+    </div>
+
+    <!-- Close sequence — reveal one at a time -->
+    <div id="close-section">
+      <div class="close-sequence" id="close-seq">
+        <div class="close-step" data-idx="0">
+          <div class="dialog-line"><span class="role-tag prospect">PROSPECT</span><span class="dialog-text">"Easily another <strong style="color:var(--close);">$2.5 million</strong>."</span></div>
+        </div>
+        <div class="close-step" data-idx="1">
+          <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text">Is that a lot or a little to you?</span></div>
+        </div>
+        <div class="close-step" data-idx="2">
+          <div class="dialog-line"><span class="role-tag prospect">PROSPECT</span><span class="dialog-text">"That's a lot."</span></div>
+        </div>
+        <div class="close-step" data-idx="3">
+          <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text">What does it feel like knowing $2.5 million is slipping through your fingertips?</span></div>
+        </div>
+        <div class="close-step" data-idx="4">
+          <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text">How key is it to get the answers to these questions?</span></div>
+        </div>
+        <div class="close-step" data-idx="5">
+          <div class="dialog-line"><span class="role-tag seller">SELLER</span><span class="dialog-text" style="color:var(--close);font-weight:600;">Worth $7K to figure out why we aren't getting $2.5 million so you guys can get what you deserve?</span></div>
+        </div>
+      </div>
+      <button class="reveal-btn" id="reveal-btn" onclick="revealNext()">Reveal Next Step →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Toggle drill-down sections
+  function toggleDrill(header) {
+    const content = header.nextElementSibling;
+    const isOpen = header.classList.contains('open');
+    if (isOpen) {
+      header.classList.remove('open');
+      content.classList.remove('visible');
+      content.classList.add('hidden');
+    } else {
+      header.classList.add('open');
+      content.classList.remove('hidden');
+      content.classList.add('visible');
+    }
+  }
+
+  // Scroll to phase
+  function scrollToPhase(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Update pills
+    document.querySelectorAll('.phase-pill').forEach(p => p.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  // Reveal close steps one at a time
+  let revealIdx = 0;
+  const closeSteps = document.querySelectorAll('.close-step');
+  const revealBtn = document.getElementById('reveal-btn');
+
+  function revealNext() {
+    if (revealIdx < closeSteps.length) {
+      closeSteps[revealIdx].classList.add('revealed');
+      closeSteps[revealIdx].style.transition = 'all 0.5s ease';
+      revealIdx++;
+    }
+    if (revealIdx >= closeSteps.length) {
+      revealBtn.textContent = '✓ Full Flow Revealed';
+      revealBtn.disabled = true;
+    }
+  }
+
+  // Auto-reveal first step
+  setTimeout(() => revealNext(), 600);
+</script>
+</body>
+</html>
